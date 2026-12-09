@@ -6,7 +6,9 @@ This file records what was shipped, what is blocked/failed, and what is rejected
 - Docs aligned with the public tap and CLI/daemon release flow.
 
 ## Blocked / failed
-- `tinybridged` formula lags the CLI (0.6.1 vs 0.7.0); needs a lockstep bump after the next release.
+- `tinybridged` formula points at v0.6.1 while `tinybridge` is at v0.6.3 (the latest
+  GitHub release; no 0.7.0 release exists). Bump `tinybridged` to the v0.6.3 tarball
+  after confirming it contains `tinybridged`, `tinybridge-vmhost` and the dylib.
 - No Intel formula because upstream has no x86_64 artifact.
 
 ## Rejected / deferred
