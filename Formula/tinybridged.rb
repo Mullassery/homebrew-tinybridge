@@ -2,8 +2,8 @@
 
 class Tinybridged < Formula
   desc "TinyBridge daemon and VM host - Linux environment manager backend"
-  homepage "https://github.com/Mullassery/tinybridge"
-  url "https://github.com/Mullassery/tinybridge/releases/download/v0.6.1/tinybridge-0.6.1-aarch64-apple-darwin.tar.gz"
+  homepage "https://github.com/Mullassery/TinyBridge"
+  url "https://github.com/Mullassery/TinyBridge/releases/download/v0.6.1/tinybridge-0.6.1-aarch64-apple-darwin.tar.gz"
   sha256 "ae8a95e8003a67c761ef68833864bf915becc71814311bbbb17942a6c6fd083b"
   license "Apache-2.0"
 

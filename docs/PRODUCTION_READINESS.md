@@ -1,6 +1,6 @@
 # Production Readiness Assessment: homebrew-tinybridge
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/homebrew-tinybridge
+**Repository:** https://github.com/Mullassery/homebrew-tinybridge
 **Assessment Date:** 2026-10-27T06:21:12Z
 **Assessment Type:** Read-only audit (no source code modifications)
 
