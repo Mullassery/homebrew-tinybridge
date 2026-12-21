@@ -13,7 +13,7 @@ Custom Homebrew tap to install TinyBridge - run Linux environments on macOS with
 
 ## Status
 
-`tinybridge` points to v0.6.3 and `tinybridged` points to v0.6.1 (separate release assets; see formulas for current versions). Both have verified checksums, and have been installed and run end-to-end as part of this pass (daemon started via `brew services`, CLI `--version` and `--help` both work). See Known Issues below for what's still unverified upstream.
+`tinybridge` and `tinybridged` both point to v0.6.3; they install different binaries from the same release tarball and are bumped together by `tools/bump_formula.sh`. Both have verified checksums, and have been installed and run end-to-end as part of this pass (daemon started via `brew services`, CLI `--version` and `--help` both work). See Known Issues below for what's still unverified upstream.
 
 ### Supported Architectures
 
