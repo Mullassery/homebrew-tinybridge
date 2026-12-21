@@ -1,5 +1,14 @@
 # Homebrew Tap for TinyBridge
 
+<!-- badges:start -->
+[![License](https://img.shields.io/github/license/Mullassery/homebrew-tinybridge)](https://github.com/Mullassery/homebrew-tinybridge/blob/main/LICENSE)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/homebrew-tinybridge?style=social)](https://github.com/Mullassery/homebrew-tinybridge/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/homebrew-tinybridge?style=social)](https://github.com/Mullassery/homebrew-tinybridge/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/homebrew-tinybridge)](https://github.com/Mullassery/homebrew-tinybridge/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/homebrew-tinybridge)](https://github.com/Mullassery/homebrew-tinybridge/issues)
+<!-- badges:end -->
+
 Custom Homebrew tap to install TinyBridge - run Linux environments on macOS with zero configuration.
 
 ## Status
