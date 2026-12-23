@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 #
-# Bump the tinybridge Homebrew formula to a new release.
+# Bump the tinybridge Homebrew formulas to a new release.
 #
-# Rewrites the `url` and `sha256` lines of Formula/tinybridge.rb so the
-# release tarball and its checksum always move together. Called by the
+# Rewrites the `url` and `sha256` lines of Formula/tinybridge.rb and
+# Formula/tinybridged.rb, which install different binaries from the same
+# release tarball, so the CLI and the daemon always move to the same
+# version and the tarball and its checksum always move together. Called by the
 # bump-formula GitHub workflow on a `tinybridge-release` repository_dispatch,
 # but runnable by hand too:
 #
@@ -16,7 +18,7 @@ REPO="Mullassery/tinybridge"
 TARGET="aarch64-apple-darwin"
 
 usage() {
-  echo "usage: $0 <version> <sha256> [--dry-run] [formula_path]" >&2
+  echo "usage: $0 <version> <sha256> [--dry-run] [formula_path ...]" >&2
   exit 2
 }
 
@@ -26,15 +28,18 @@ SHA="${2:-}"
 shift 2
 
 DRY_RUN=0
-FORMULA=""
+FORMULAS=()
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
     -*) echo "unknown flag: $arg" >&2; usage ;;
-    *) FORMULA="$arg" ;;
+    *) FORMULAS+=("$arg") ;;
   esac
 done
-FORMULA="${FORMULA:-$(cd "$(dirname "$0")/.." && pwd)/Formula/tinybridge.rb}"
+if [ "${#FORMULAS[@]}" -eq 0 ]; then
+  ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+  FORMULAS=("$ROOT/Formula/tinybridge.rb" "$ROOT/Formula/tinybridged.rb")
+fi
 
 # Strip a leading v so both `0.6.3` and `v0.6.3` are accepted.
 VERSION="${VERSION#v}"
@@ -47,41 +52,46 @@ if ! printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{64}$'; then
   echo "error: '$SHA' is not a 64-character lowercase hex sha256" >&2
   exit 1
 fi
-if [ ! -f "$FORMULA" ]; then
-  echo "error: formula not found at $FORMULA" >&2
-  exit 1
-fi
-
 NEW_URL="https://github.com/$REPO/releases/download/v$VERSION/tinybridge-$VERSION-$TARGET.tar.gz"
-
-if ! grep -q '^  url ' "$FORMULA"; then
-  echo "error: no 'url' line found in $FORMULA" >&2
-  exit 1
-fi
-if ! grep -q '^  sha256 ' "$FORMULA"; then
-  echo "error: no 'sha256' line found in $FORMULA" >&2
-  exit 1
-fi
 
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
-sed \
-  -e "s|^  url .*|  url \"$NEW_URL\"|" \
-  -e "s|^  sha256 .*|  sha256 \"$SHA\"|" \
-  "$FORMULA" > "$TMP"
 
-if cmp -s "$FORMULA" "$TMP"; then
-  echo "Formula already at $VERSION ($SHA) — nothing to do."
-  exit 0
-fi
+# Check every formula before changing any, so a failure never leaves the CLI
+# and the daemon at different versions.
+for FORMULA in "${FORMULAS[@]}"; do
+  if [ ! -f "$FORMULA" ]; then
+    echo "error: formula not found at $FORMULA" >&2
+    exit 1
+  fi
+  if ! grep -q '^  url ' "$FORMULA"; then
+    echo "error: no 'url' line found in $FORMULA" >&2
+    exit 1
+  fi
+  if ! grep -q '^  sha256 ' "$FORMULA"; then
+    echo "error: no 'sha256' line found in $FORMULA" >&2
+    exit 1
+  fi
+done
 
-if [ "$DRY_RUN" -eq 1 ]; then
-  echo "--- dry run: $FORMULA"
-  diff -u "$FORMULA" "$TMP" || true
-  echo "--- url would be: $NEW_URL"
-  exit 0
-fi
+for FORMULA in "${FORMULAS[@]}"; do
+  sed \
+    -e "s|^  url .*|  url \"$NEW_URL\"|" \
+    -e "s|^  sha256 .*|  sha256 \"$SHA\"|" \
+    "$FORMULA" > "$TMP"
 
-cp "$TMP" "$FORMULA"
-echo "Bumped $(basename "$FORMULA") to $VERSION ($SHA)"
+  if cmp -s "$FORMULA" "$TMP"; then
+    echo "$(basename "$FORMULA") already at $VERSION ($SHA) — nothing to do."
+    continue
+  fi
+
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "--- dry run: $FORMULA"
+    diff -u "$FORMULA" "$TMP" || true
+    continue
+  fi
+
+  cp "$TMP" "$FORMULA"
+  echo "Bumped $(basename "$FORMULA") to $VERSION ($SHA)"
+done
 echo "  url: $NEW_URL"
